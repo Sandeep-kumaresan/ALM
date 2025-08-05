@@ -1,0 +1,14 @@
+package com.oracle.service;
+
+import com.oracle.dto.ScenariosDTO;
+import java.util.List;
+import java.util.UUID;
+
+public interface ScenariosService {
+
+    List<ScenariosDTO> retrieveScenarios();
+    ScenariosDTO retrieveScenario(UUID scenarioId);
+    String saveScenario(ScenariosDTO scenarioDTO);
+    String updateScenarioImpactFactor(UUID scenarioId, java.math.BigDecimal newImpactFactor);
+    String deleteScenario(UUID scenarioId);
+}

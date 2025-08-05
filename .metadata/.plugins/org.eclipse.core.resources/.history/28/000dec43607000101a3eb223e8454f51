@@ -1,0 +1,14 @@
+package com.oracle.service;
+
+import com.oracle.dto.InvestmentsDTO;
+import java.util.List;
+import java.util.UUID;
+
+public interface InvestmentsService {
+
+    List<InvestmentsDTO> retrieveInvestments();
+    InvestmentsDTO retrieveInvestment(UUID investmentId);
+    String saveInvestment(InvestmentsDTO investmentDTO);
+    String updateInvestmentAmountAndMarketValue(UUID investmentId, java.math.BigDecimal newAmount, java.math.BigDecimal newMarketValue);
+    String deleteInvestment(UUID investmentId);
+}

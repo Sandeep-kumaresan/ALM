@@ -1,0 +1,5 @@
+package com.oracle.configuration;
+
+public class ValidationConfiguration {
+
+}

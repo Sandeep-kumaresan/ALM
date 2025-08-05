@@ -1,0 +1,44 @@
+package com.oracle.entities;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import lombok.Data;
+import java.math.BigDecimal;
+import java.sql.Timestamp;
+import java.util.UUID;
+
+@Entity
+@Table(name = "scenarios")
+@Data
+public class Scenarios {
+
+    @Id
+    @Column(name = "scenario_id")
+    private UUID scenarioId;
+
+    @Column(name = "name")
+    private String name;
+
+    @Column(name = "description")
+    private String description;
+
+    @Column(name = "impact_factor")
+    private BigDecimal impactFactor;
+
+    @Column(name = "scenario_type")
+    private String scenarioType;
+
+    @Column(name = "execution_date")
+    private java.sql.Date executionDate;
+
+    @Column(name = "affected_entity_type")
+    private String affectedEntityType;
+
+    @Column(name = "created_at")
+    private Timestamp createdAt;
+
+    @Column(name = "updated_at")
+    private Timestamp updatedAt;
+}

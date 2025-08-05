@@ -1,0 +1,7 @@
+package com.oracle.enums;
+
+public enum FlowType {
+	PRINCIPAL,
+    INTEREST,
+    FEE
+}

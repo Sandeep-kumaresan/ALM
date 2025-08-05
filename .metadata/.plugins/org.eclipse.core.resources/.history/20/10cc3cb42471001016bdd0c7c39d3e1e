@@ -1,0 +1,111 @@
+package com.oracle.service;
+
+import com.oracle.configuration.ModelMapperConfiguration;
+import com.oracle.dto.ScenariosDTO;
+import com.oracle.entities.Scenarios;
+import com.oracle.repositories.ScenariosRepository;
+import org.modelmapper.ModelMapper;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+import com.oracle.dto.ScenarioResultDTO;
+
+
+@Service
+public class ScenariosServiceImpl implements ScenariosService {
+
+    private final ModelMapperConfiguration modelMapperConfiguration;
+
+    @Autowired
+    private ScenariosRepository scenariosRepository;
+
+    @Autowired
+    private ModelMapper modelMapper;
+
+    ScenariosServiceImpl(ModelMapperConfiguration modelMapperConfiguration) {
+        this.modelMapperConfiguration = modelMapperConfiguration;
+    }
+
+    @Override
+    public List<ScenariosDTO> retrieveScenarios() {
+        Iterable<Scenarios> iterable = scenariosRepository.findAll();
+        List<ScenariosDTO> scenarioDTOList = new ArrayList<>();
+        iterable.forEach(scenario -> {
+            ScenariosDTO scenarioDTO = modelMapper.map(scenario, ScenariosDTO.class);
+            scenarioDTOList.add(scenarioDTO);
+        });
+        return scenarioDTOList;
+    }
+
+    @Override
+    public ScenariosDTO retrieveScenario(String scenarioId) {
+        Optional<Scenarios> optionalScenario = scenariosRepository.findById(scenarioId);
+        if (optionalScenario.isPresent()) {
+            return modelMapper.map(optionalScenario.get(), ScenariosDTO.class);
+        }
+        return null;
+    }
+
+    @Override
+    public String saveScenario(ScenariosDTO scenarioDTO) {
+        // Validate scenario_type
+        if (!List.of("Stress", "Baseline", "Adverse").contains(scenarioDTO.getScenarioType())) {
+            return "Failed: Invalid scenario_type";
+        }
+        Scenarios scenarioSaved = scenariosRepository.save(modelMapper.map(scenarioDTO, Scenarios.class));
+        if (scenarioSaved.getScenarioId().equals(scenarioDTO.getScenarioId())) {
+            return "Success";
+        }
+        return "Failed";
+    }
+
+    @Transactional
+    @Override
+    public String updateScenarioImpactFactor(String scenarioId, double impactFactor) {
+        int count = scenariosRepository.updateImpactFactor(scenarioId, impactFactor);
+        if (count > 0) {
+            return "Success";
+        }
+        return "Failed";
+    }
+
+    @Override
+    public String deleteScenario(String scenarioId) {
+        Optional<Scenarios> optionalScenario = scenariosRepository.findById(scenarioId);
+        if (optionalScenario.isPresent()) {
+            scenariosRepository.deleteById(scenarioId);
+            return "Success";
+        }
+        return "Failed";
+        
+    }
+        @Transactional
+        @Override
+        public ScenarioResultDTO computeAndSavePortfolioValue(String scenarioId) {
+            Optional<Scenarios> optionalScenario = scenariosRepository.findById(scenarioId);
+            if (!optionalScenario.isPresent()) {
+                return null;
+            }
+            Scenarios scenario = optionalScenario.get();
+            double impactFactor = scenario.getImpactFactor();
+
+            // Calculate adjusted portfolio value for Investments only
+            double portfolioValue = investmentsRepository.findAll().stream()
+                    .mapToDouble(investment -> investment.getMarketValue() * (1 - impactFactor))
+                    .sum();
+
+            // Save result to ScenarioResults
+            ScenarioResults result = new ScenarioResults();
+            result.setScenarioId(scenarioId);
+            result.setAdjustedPortfolioValue(portfolioValue);
+            ScenarioResults savedResult = scenarioResultsRepository.save(result);
+
+            // Map to DTO
+            return modelMapper.map(savedResult, ScenarioResultDTO.class);
+    }
+}

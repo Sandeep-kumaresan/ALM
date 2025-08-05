@@ -1,0 +1,77 @@
+package com.oracle.service;
+
+import com.oracle.configuration.ModelMapperConfiguration;
+import com.oracle.dto.InvestmentsDTO;
+import com.oracle.entities.Investments;
+import com.oracle.repositories.InvestmentsRepository;
+import org.modelmapper.ModelMapper;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+@Service
+public class InvestmentsServiceImpl implements InvestmentsService {
+
+    private final ModelMapperConfiguration modelMapperConfiguration;
+
+    @Autowired
+    private InvestmentsRepository investmentsRepository;
+
+    @Autowired
+    private ModelMapper modelMapper;
+
+    InvestmentsServiceImpl(ModelMapperConfiguration modelMapperConfiguration) {
+        this.modelMapperConfiguration = modelMapperConfiguration;
+    }
+
+    @Override
+    public List<InvestmentsDTO> retrieveInvestments() {
+        Iterable<Investments> iterable = investmentsRepository.findAll();
+        List<InvestmentsDTO> investmentDTOList = new ArrayList<>();
+        iterable.forEach(investment -> {
+            InvestmentsDTO investmentDTO = modelMapper.map(investment, InvestmentsDTO.class);
+            investmentDTOList.add(investmentDTO);
+        });
+        return investmentDTOList;
+    }
+
+    @Override
+    public InvestmentsDTO retrieveInvestment(String investmentId) {
+        Optional<Investments> optionalInvestment = investmentsRepository.findById(investmentId);
+        return optionalInvestment.map(investment -> modelMapper.map(investment, InvestmentsDTO.class)).orElse(null);
+    }
+
+    @Override
+    public String saveInvestment(InvestmentsDTO investmentDTO) {
+        // Validate status
+        if (!List.of("Active", "Matured", "Sold").contains(investmentDTO.getStatus())) {
+            return "Failed: Invalid status";
+        }
+        Investments investmentSaved = investmentsRepository.save(modelMapper.map(investmentDTO, Investments.class));
+        if (investmentSaved.getInvestmentId().equals(investmentDTO.getInvestmentId())) {
+            return "Success";
+        }
+        return "Failed";
+    }
+
+    @Transactional
+    @Override
+    public String updateInvestmentAmountAndMarketValue(String investmentId, java.math.BigDecimal newAmount, java.math.BigDecimal newMarketValue) {
+        int count = investmentsRepository.updateAmountAndMarketValue(investmentId, newAmount, newMarketValue);
+        return count > 0 ? "Success" : "Failed";
+    }
+
+    @Override
+    public String deleteInvestment(String investmentId) {
+        Optional<Investments> optionalInvestment = investmentsRepository.findById(investmentId);
+        if (optionalInvestment.isPresent()) {
+            investmentsRepository.deleteById(investmentId);
+            return "Success";
+        }
+        return "Failed";
+    }
+}

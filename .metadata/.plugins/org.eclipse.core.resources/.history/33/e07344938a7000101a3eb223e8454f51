@@ -1,0 +1,66 @@
+package com.oracle.entities;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
+import jakarta.persistence.Table;
+import lombok.Data;
+import java.math.BigDecimal;
+import java.sql.Date;
+import java.sql.Timestamp;
+
+@Entity
+@Table(name = "investments")
+@Data
+public class Investments {
+
+    @Id
+    @Column(name = "investment_id")
+    private String investmentId;
+
+    @Column(name = "amount")
+    private BigDecimal amount;
+
+    @Column(name = "currency_code")
+    private String currencyCode;
+
+    @Column(name = "interest_rate")
+    private BigDecimal interestRate;
+
+    @Column(name = "asset_type")
+    private String assetType;
+
+    @Column(name = "maturity_date")
+    private Date maturityDate;
+
+    @Column(name = "acquisition_date")
+    private Date acquisitionDate;
+
+    @Column(name = "status")
+    private String status;
+
+    @Column(name = "description")
+    private String description;
+
+    @Column(name = "market_value")
+    private BigDecimal marketValue;
+
+    @Column(name = "created_at")
+    private Timestamp createdAt;
+
+    @Column(name = "updated_at")
+    private Timestamp updatedAt;
+    
+    @PrePersist
+    protected void onCreate() {
+        createdAt = new Timestamp(System.currentTimeMillis());
+        updatedAt = new Timestamp(System.currentTimeMillis());
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        updatedAt = new Timestamp(System.currentTimeMillis());
+    }
+}
